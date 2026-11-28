@@ -53,9 +53,13 @@ The plugin stores data and nothing more; markup is up to you. For accessible men
 
 **On its own.** Menu needs only Payload. Menus live in its own collection (`menus`), link targets come from your routes and collections, and your site renders the result of `resolveMenu()` with its own markup. It doesn't use any other plugin.
 
+**Needs.** Payload `^3.80.0`, `@payloadcms/ui` `^3.80.0` and React `^19.0.0` as peer dependencies. No other EXTANT APE plugin is required.
+
 **Works with:**
 
 - **Multi-tenant** (`@payloadcms/plugin-multi-tenant`): add the `menus` collection to its list, and each site gets its own menus.
+
+**Color Theory.** No direct link. Menu draws nothing on your site, since your own markup renders each menu. In the admin, its row labels use Payload's styles and follow Color Theory's admin colors when its `applyToAdmin` option is on.
 
 **Family.** Menu is in the Navigation family, with Nested Docs Browser. They're meant to sit side by side in a site's navigation, but nothing in either plugin's code connects them yet. The families are a working draft that may change.
 
