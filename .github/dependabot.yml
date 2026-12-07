@@ -1,0 +1,30 @@
+# Security updates only. No version-bump pull requests.
+# This is the shared template for the EXTANT APE plugins and One tools; keep every copy the same.
+# open-pull-requests-limit 0 turns version updates off. Security updates still arrive when
+# "Dependabot security updates" is switched on in the repo's settings.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    labels:
+      - lead:tools
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    labels:
+      - lead:tools
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
