@@ -54,3 +54,12 @@ Suite before: 5 tests. After: 13. Sources: the README, the option docs in `src/p
 ### For the lead
 
 - URL entries are passed through as written, so a `javascript:` URL from an editor reaches the page. Nothing promises otherwise yet, but deciding whether to allow only `http(s)`, `mailto:`, `tel:` and relative paths is a security call, not a test.
+
+## 2026-12-08 (K892: mailto and tel opt-in)
+
+| Promise | Test |
+| --- | --- |
+| `mailto:` and `tel:` links are dropped unless the site lists them in `allowSchemes`, for URL entries and for `docHref` results alike | `refuses mailto and tel unless the site lists them, and lists only what it names` |
+| The list can't be stretched to other schemes: `javascript:` and `data:` are still dropped when passed in it | same test |
+
+Behaviour change: before, mailto and tel always showed. The default now is http, https and site paths only.

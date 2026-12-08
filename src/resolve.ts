@@ -14,6 +14,8 @@ export type ResolveOptions = {
   docHref?: (doc: Record<string, unknown>, collection: string) => string | null | undefined
   /** Title of a linked document when the entry has no label. Defaults to `title` or `name`. */
   docLabel?: (doc: Record<string, unknown>, collection: string) => string | undefined
+  /** Extra address schemes this site may link to. Off by default; only `mailto` and `tel` exist, and anything else is ignored. */
+  allowSchemes?: ('mailto' | 'tel')[]
 }
 
 const visible = (e: { audience?: string | null; when?: string[] | null }, o: ResolveOptions, extra: string[] = []) => {
@@ -24,15 +26,17 @@ const visible = (e: { audience?: string | null; when?: string[] | null }, o: Res
 
 /**
  * Only links a browser follows as a page: a path on this site (not `//host`), a fragment or a query, or an absolute
- * http, https, mailto or tel address. Anything else, such as `javascript:` or `data:`, is dropped (fail closed).
+ * http or https address, plus mailto or tel when the site lists them in `allowSchemes`. Anything else, such as
+ * `javascript:` or `data:`, is dropped (fail closed).
  */
-export const safeHref = (href: string): string | null => {
+export const safeHref = (href: string, allowSchemes: readonly string[] = []): string | null => {
   const h = href.trim()
   if (!h || /[\u0000-\u001f\u007f]/.test(h)) return null
   if (h.startsWith('#') || h.startsWith('?')) return h
   if (h.startsWith('/')) return h.startsWith('//') || h.startsWith('/\\') ? null : h
   try {
-    return ['http:', 'https:', 'mailto:', 'tel:'].includes(new URL(h).protocol) ? h : null
+    const extra = allowSchemes.filter((x) => x === 'mailto' || x === 'tel').map((x) => `${x}:`)
+    return ['http:', 'https:', ...extra].includes(new URL(h).protocol) ? h : null
   } catch {
     return null
   }
@@ -51,13 +55,13 @@ const target = (e: StoredLink & { label?: string | null }, o: ResolveOptions): {
     const d = doc as Record<string, unknown>
     // With docHref, its answer stands: null or undefined drops the link (unpublished, say), never a fallback.
     const raw = o.docHref ? o.docHref(d, e.doc!.relationTo) : typeof d.path === 'string' ? d.path : typeof d.slug === 'string' ? `/${d.slug}` : null
-    const href = raw ? safeHref(raw) : null
+    const href = raw ? safeHref(raw, o.allowSchemes) : null
     if (!href) return null
     const title = o.docLabel?.(d, e.doc!.relationTo) ?? (typeof d.title === 'string' ? d.title : typeof d.name === 'string' ? d.name : '')
     return { href, label: own || title, when: [] }
   }
   if (e.linkType === 'url' && e.url?.trim()) {
-    const href = safeHref(e.url)
+    const href = safeHref(e.url, o.allowSchemes)
     return href ? { href, label: own || href, when: [] } : null
   }
   return null
