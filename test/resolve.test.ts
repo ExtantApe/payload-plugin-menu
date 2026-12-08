@@ -198,10 +198,29 @@ describe('resolveMenu: from the first test audit', () => {
 
   it('drops links a browser would run or send off-site by trickery, and keeps ordinary ones', () => {
     const bad = ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', 'vbscript:x', '//evil.example', '/\\evil.example', 'java\tscript:x', 'not a url']
-    const good = ['/about', '#top', '?q=1', 'https://example.org/a', 'http://example.org', 'mailto:hello@example.org', 'tel:+15555550100']
+    const good = ['/about', '#top', '?q=1', 'https://example.org/a', 'http://example.org']
     const m: StoredMenu = { items: [...bad, ...good].map((url) => ({ linkType: 'url' as const, url })) }
     expect(resolveMenu(m, { routes }).items.map((i) => (i as { href: string }).href)).toEqual(good)
     const doc: StoredMenu = { items: [{ linkType: 'doc', doc: { relationTo: 'pages', value: { title: 'X' } } }] }
     expect(resolveMenu(doc, { routes, docHref: () => 'javascript:alert(1)' }).items).toEqual([])
+  })
+
+  it('refuses mailto and tel unless the site lists them, and lists only what it names', () => {
+    const urls = ['mailto:hello@example.org', 'tel:+15555550100', 'https://example.org']
+    const m: StoredMenu = { items: urls.map((url) => ({ linkType: 'url' as const, url })) }
+    const hrefs = (o: Parameters<typeof resolveMenu>[1]) => resolveMenu(m, o).items.map((i) => (i as { href: string }).href)
+    expect(hrefs({ routes })).toEqual(['https://example.org'])
+    expect(hrefs({ routes, allowSchemes: [] })).toEqual(['https://example.org'])
+    expect(hrefs({ routes, allowSchemes: ['mailto'] })).toEqual(['mailto:hello@example.org', 'https://example.org'])
+    expect(hrefs({ routes, allowSchemes: ['mailto', 'tel'] })).toEqual(urls)
+    // a list that is not an array counts as no list, and http and https still work
+    expect(hrefs({ routes, allowSchemes: 'mailto' as never })).toEqual(['https://example.org'])
+    expect(hrefs({ routes, allowSchemes: null as never })).toEqual(['https://example.org'])
+    // the list cannot be stretched to run code, whatever it holds
+    const bad: StoredMenu = { items: ['javascript:alert(1)', 'data:text/html,x'].map((url) => ({ linkType: 'url' as const, url })) }
+    expect(resolveMenu(bad, { routes, allowSchemes: ['javascript', 'data', 'mailto'] as never }).items).toEqual([])
+    const doc: StoredMenu = { items: [{ linkType: 'doc', doc: { relationTo: 'pages', value: { title: 'X' } } }] }
+    expect(resolveMenu(doc, { routes, docHref: () => 'mailto:a@example.org' }).items).toEqual([])
+    expect(resolveMenu(doc, { routes, docHref: () => 'mailto:a@example.org', allowSchemes: ['mailto'] }).items).toHaveLength(1)
   })
 })
