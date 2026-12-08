@@ -35,7 +35,7 @@ export const safeHref = (href: string, allowSchemes: readonly string[] = []): st
   if (h.startsWith('#') || h.startsWith('?')) return h
   if (h.startsWith('/')) return h.startsWith('//') || h.startsWith('/\\') ? null : h
   try {
-    const extra = allowSchemes.filter((x) => x === 'mailto' || x === 'tel').map((x) => `${x}:`)
+    const extra = (Array.isArray(allowSchemes) ? allowSchemes : []).filter((x) => x === 'mailto' || x === 'tel').map((x) => `${x}:`)
     return ['http:', 'https:', ...extra].includes(new URL(h).protocol) ? h : null
   } catch {
     return null

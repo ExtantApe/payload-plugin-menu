@@ -213,6 +213,9 @@ describe('resolveMenu: from the first test audit', () => {
     expect(hrefs({ routes, allowSchemes: [] })).toEqual(['https://example.org'])
     expect(hrefs({ routes, allowSchemes: ['mailto'] })).toEqual(['mailto:hello@example.org', 'https://example.org'])
     expect(hrefs({ routes, allowSchemes: ['mailto', 'tel'] })).toEqual(urls)
+    // a list that is not an array counts as no list, and http and https still work
+    expect(hrefs({ routes, allowSchemes: 'mailto' as never })).toEqual(['https://example.org'])
+    expect(hrefs({ routes, allowSchemes: null as never })).toEqual(['https://example.org'])
     // the list cannot be stretched to run code, whatever it holds
     const bad: StoredMenu = { items: ['javascript:alert(1)', 'data:text/html,x'].map((url) => ({ linkType: 'url' as const, url })) }
     expect(resolveMenu(bad, { routes, allowSchemes: ['javascript', 'data', 'mailto'] as never }).items).toEqual([])
