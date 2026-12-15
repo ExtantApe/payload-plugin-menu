@@ -66,3 +66,11 @@ The plugin stores data and nothing more; markup is up to you. For accessible men
 ## License
 
 MIT. Copyright (c) 2026 EXTANT APE. See [LICENSE](LICENSE).
+
+### What this means for you
+
+A plain summary, not the license itself. The LICENSE file is what counts.
+
+- **Anyone, businesses included:** use it, change it, share it or sell it, in open or closed projects, free.
+- **The one rule:** keep the copyright notice and the LICENSE text with any copy you share.
+- **No warranty:** it comes as is.
