@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-20: the built fields, labels, ids, document links and `safeHref`
+
+- No change in `src/`. 22 tests added to `test/resolve.test.ts` (16 before, 38 after, `npx vitest run`; typecheck clean). Run in the cloud, not on the owner's Mac, because no device was linked.
+- Now covered: the link types the plugin offers with and without routes and collections (and their default), the location choices, the "only when" choice, the icon field, which fields show for dropdowns, headings and links, no nested dropdown or button inside a dropdown, the order of the collections; and, in `resolveMenu`, numeric and case-blind sorting, position ids, top-level icon modes, buttons only at the top, a route with no link type, label fallbacks (own, blank, URL, route, the site's `routeLabel`), trimming, headings dropped when nothing follows, document links (the site's label function, title, name, path before slug, an unsafe slug), what `docHref` is told, `safeHref` on its own and `sortSections` leaving its input alone.
+- Mutation checks in copies: eight changes (numeric collation off, buttons allowed inside dropdowns, any appearance passed through, slug before path, `routeLabel` before an own label, the link-type default, `hasMany` on the condition choice, the icon length) each fail a new test. The source was restored exact.
+- Found no bugs. Still open: the admin screens in a browser (the row label component in `client.tsx` has no test).
+
 ## 2026-11-26: 14-day check
 
 - Changes since 2026-11-10: a README section (4738abe), the 0.1.1 release (cad4bb3), EXTANT APE named as the copyright holder (f46e59d, d838013), the move to `@extantape` (341a321, which changes the package name in the row label's component path in `src/plugin.ts`), and two docs edits (5b7d6f6, 5c7d6e7). Nothing in `test/` changed.
